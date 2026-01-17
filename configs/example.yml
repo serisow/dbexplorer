@@ -1,0 +1,72 @@
+# ==============================================================================
+# DBExplorer - Example Configuration File
+# ==============================================================================
+#
+# Copy this file and customize for your database:
+#   cp configs/example.yml ~/.dbexplorer/default.yml
+#   # or
+#   cp configs/example.yml mydb.yml
+#
+# Usage:
+#   dbexplorer --config=mydb.yml --sql="SELECT * FROM users LIMIT 10"
+#
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# Database Driver
+# ------------------------------------------------------------------------------
+# Supported drivers:
+#   - mysql    : MySQL / MariaDB
+#   - postgres : PostgreSQL (coming soon)
+
+driver: mysql
+
+# ------------------------------------------------------------------------------
+# Connection Settings
+# ------------------------------------------------------------------------------
+
+# Database server hostname or IP address
+host: localhost
+
+# Database server port
+# MySQL default: 3306
+# PostgreSQL default: 5432
+port: 3306
+
+# Database name to connect to
+database: mydb
+
+# ------------------------------------------------------------------------------
+# Authentication
+# ------------------------------------------------------------------------------
+# SECURITY TIP: Use environment variables for sensitive data!
+#
+# Option 1: Direct value (NOT recommended for production)
+#   user: myuser
+#   password: mypassword
+#
+# Option 2: Environment variables (RECOMMENDED)
+#   user: ${DB_USER}
+#   password: ${DB_PASSWORD}
+#
+# Then set the env vars:
+#   export DB_USER="readonly_user"
+#   export DB_PASSWORD="secret"
+
+user: ${DB_USER}
+password: ${DB_PASSWORD}
+
+# ------------------------------------------------------------------------------
+# Safety Settings
+# ------------------------------------------------------------------------------
+
+# Connection and query timeout in seconds
+# Default: 30
+# Increase for slow queries, decrease for faster failure detection
+timeout: 30
+
+# Maximum number of rows to return from queries
+# Default: 1000
+# This is a SAFETY feature to prevent accidentally fetching huge result sets
+# Can be overridden with --limit flag
+max_results: 1000
