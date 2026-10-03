@@ -28,7 +28,7 @@ dbexplorer -c mydb.yml -q "SELECT * FROM users LIMIT 5" -f table
 - **Security-first design** — Whitelist-based validation blocks INSERT, UPDATE, DELETE, DROP, and all other write operations
 - **Multiple output formats** — JSON (default), ASCII tables, or CSV
 - **Environment variable support** — Use `${DB_PASSWORD}` in config files
-- **Auto-limiting** — Adds `LIMIT 1000` to queries without limits (safety net)
+- **Auto-limiting** — Adds `LIMIT 1000` to SELECT queries without limits (safety net); SHOW and DESCRIBE reject LIMIT and are sent as they are
 - **Schema exploration** — List tables, describe columns, view full schema
 - **Machine-readable output** — JSON responses with consistent structure for scripting
 
@@ -129,7 +129,7 @@ dbexplorer -q "SELECT * FROM users" -f csv    # For export
 | Flag | Short | Default | Description |
 |------|-------|---------|-------------|
 | `--format` | `-f` | `json` | Output format: json, table, csv |
-| `--limit` | `-l` | `1000` | Maximum rows to return |
+| `--limit` | `-l` | `1000` | Maximum rows for SELECT queries |
 | `--timeout` | | `30` | Query timeout in seconds |
 | `--verbose` | `-v` | `false` | Enable verbose output |
 | `--version` | | | Show version |

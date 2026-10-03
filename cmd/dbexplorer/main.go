@@ -324,7 +324,7 @@ OPERATION FLAGS (choose one):
 
 OUTPUT FLAGS:
   -f, --format <format>  Output format: json (default), table, csv
-  -l, --limit <n>        Maximum number of results (default: 1000)
+  -l, --limit <n>        Maximum rows for SELECT queries (default: 1000)
       --timeout <n>      Query timeout in seconds (default: 30)
   -v, --verbose          Enable verbose output
 
@@ -351,7 +351,7 @@ EXAMPLES:
 SECURITY:
   ✓ READ-ONLY: Only SELECT, SHOW, DESCRIBE, EXPLAIN are allowed
   ✓ All other SQL commands (INSERT, UPDATE, DELETE, etc.) are BLOCKED
-  ✓ Results limited to 1000 rows by default (safety)
+  ✓ SELECT results limited to 1000 rows by default (safety)
 
 CONFIG FILE FORMAT (YAML):
   driver: mysql

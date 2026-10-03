@@ -255,7 +255,7 @@ $ dbexplorer --sql="DELETE FROM users"
 
 ### Limite de Résultats
 
-Si aucun `LIMIT` dans la query, un `LIMIT 1000` est ajouté automatiquement.
+Si une requête SELECT n'a pas de `LIMIT`, un `LIMIT 1000` est ajouté automatiquement. SHOW et DESCRIBE (ou EXPLAIN d'une table) refusent `LIMIT` : ils sont envoyés tels quels.
 
 ```bash
 $ dbexplorer --sql="SELECT * FROM huge_table"

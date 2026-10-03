@@ -35,6 +35,7 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 
 	"github.com/serisow/dbexplorer/internal/config"
+	"github.com/serisow/dbexplorer/internal/security"
 )
 
 // ==============================================================================
@@ -393,7 +394,16 @@ func (d *MySQLDriver) DatabaseName() string {
 //
 //	ensureLimit("SELECT * FROM users LIMIT 10", 1000)
 //	// Returns: "SELECT * FROM users LIMIT 10" (unchanged)
+//
+//	ensureLimit("SHOW TABLES", 1000)
+//	// Returns: "SHOW TABLES" (unchanged: SHOW rejects LIMIT)
 func ensureLimit(query string, limit int) string {
+	// Statements that reject a LIMIT clause are sent as they are:
+	// appending one would make the server refuse the whole query
+	if !acceptsLimit(query) {
+		return strings.TrimSuffix(strings.TrimSpace(query), ";")
+	}
+
 	// Check if query already has a LIMIT clause (case-insensitive)
 	// We use a simple check - looking for the word "LIMIT" followed by a number
 	hasLimit := regexp.MustCompile(`(?i)\bLIMIT\s+\d+`).MatchString(query)
@@ -406,6 +416,57 @@ func ensureLimit(query string, limit int) string {
 	}
 
 	return query
+}
+
+// showWithLimit lists the SHOW statements that accept a LIMIT clause,
+// by the word that follows SHOW. Every other SHOW statement rejects it.
+var showWithLimit = map[string]bool{
+	"WARNINGS": true, // SHOW WARNINGS LIMIT n
+	"ERRORS":   true, // SHOW ERRORS LIMIT n
+	"PROFILE":  true, // SHOW PROFILE ... LIMIT n
+	"BINLOG":   true, // SHOW BINLOG EVENTS ... LIMIT n
+	"RELAYLOG": true, // SHOW RELAYLOG EVENTS ... LIMIT n
+}
+
+// explainedStatements lists the words that can follow EXPLAIN (or DESCRIBE)
+// when it explains a statement: EXPLAIN SELECT ... accepts a LIMIT clause.
+// Any other word is a table name: EXPLAIN node is a synonym of DESCRIBE node,
+// which rejects LIMIT.
+var explainedStatements = map[string]bool{
+	"SELECT":     true,
+	"WITH":       true,
+	"TABLE":      true,
+	"INSERT":     true,
+	"UPDATE":     true,
+	"DELETE":     true,
+	"REPLACE":    true,
+	"EXTENDED":   true,
+	"PARTITIONS": true,
+	"ANALYZE":    true,
+}
+
+// acceptsLimit reports whether a LIMIT clause can be appended to the query.
+//
+// Only the statements known to reject LIMIT return false: SHOW (except the
+// few listed in showWithLimit), and DESCRIBE, DESC or EXPLAIN of a table.
+// Anything else, SELECT first, keeps the LIMIT safety net.
+func acceptsLimit(query string) bool {
+	words := security.Words(query)
+	if len(words) < 2 {
+		return true
+	}
+
+	switch words[0] {
+	case "SHOW":
+		return showWithLimit[words[1]]
+	case "EXPLAIN", "DESCRIBE", "DESC":
+		next := words[1]
+		return explainedStatements[next] ||
+			strings.HasPrefix(next, "FORMAT") || // EXPLAIN FORMAT=JSON SELECT ...
+			strings.HasPrefix(next, "(") // EXPLAIN (SELECT ...)
+	}
+
+	return true
 }
 
 // readRows converts sql.Rows into a slice of maps.

@@ -232,6 +232,19 @@ func extractFirstCommand(query string) string {
 	return command
 }
 
+// Words returns the words of a query, uppercased, with comments removed.
+//
+// The database layer uses it to recognize the kind of statement, for
+// instance to know whether a LIMIT clause can be appended.
+//
+// Example:
+//
+//	Words("/* c */ show tables") -> ["SHOW", "TABLES"]
+func Words(query string) []string {
+	normalized := strings.ToUpper(strings.TrimSpace(query))
+	return strings.Fields(removeComments(normalized))
+}
+
 // removeComments strips SQL comments from a query string.
 //
 // Handles:
